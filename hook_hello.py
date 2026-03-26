@@ -7,8 +7,8 @@ import frida
 
 
 ROOT = Path(__file__).resolve().parent
-HELLO_PATH = ROOT / "hello"
 LIBSC_PATH = ROOT / "libsc.dylib"
+TARGET_PROCESS = "hello"
 
 AGENT_SOURCE = """
 'use strict';
@@ -81,36 +81,24 @@ def on_message(message, _data):
 
 
 def main():
-    if not HELLO_PATH.exists():
-        raise FileNotFoundError(f"Missing target binary: {HELLO_PATH}")
-
     if not LIBSC_PATH.exists():
         raise FileNotFoundError(
             f"Missing library: {LIBSC_PATH}. Run `sh build.sh` first."
         )
 
     device = frida.get_local_device()
-    pid = device.spawn([str(HELLO_PATH)])
-    print(f"Spawned hello with pid {pid}")
-
-    session = device.attach(pid)
+    session = device.attach(TARGET_PROCESS)
+    print(f"Attached to process {TARGET_PROCESS}")
     script = session.create_script(
         AGENT_SOURCE % (json.dumps(str(LIBSC_PATH)), json.dumps(LIBSC_PATH.name))
     )
     script.on("message", on_message)
     script.load()
-
-    device.resume(pid)
-    print("hello resumed. Press Ctrl+C to stop.")
+    print("hook loaded. Press Ctrl+C to stop.")
 
     def cleanup(_signum=None, _frame=None):
         try:
             session.detach()
-        except frida.Error:
-            pass
-
-        try:
-            device.kill(pid)
         except frida.Error:
             pass
         finally:

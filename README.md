@@ -12,8 +12,9 @@ hello进程在vscode中调用，有截图权限。
 python3 hook_hello.py
 ```
 
-目前测试失败：
+测试成功, libsc.jpg截图成功：
 ```
-[call] Calling libsc.dylib!screenshot at 0x106cb8408
-could not create image from display
+[hook] Hooked hello!f at 0x104ad4460
+[call] Calling libsc.dylib!screenshot at 0x105110408
+[call] screenshot() finished
 ```
